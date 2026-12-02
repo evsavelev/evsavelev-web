@@ -445,3 +445,47 @@ h2 em{font-family:Georgia,serif;font-weight:400}
   .reviews-actions{display:grid;grid-template-columns:1fr}
   .reviews-actions .button{width:100%}
 }
+
+/* EVSAVELEV portfolio refresh */
+:root{--bg:#0e1420;--bg-2:#141e2e;--panel:#19263a;--light:#eff4fa;--accent:#a9d8ff;--wrap:min(1280px,calc(100% - 64px))}
+.site-header{background:rgba(14,20,32,.96)}
+.hero{background:radial-gradient(ellipse at 87% 68%,#233a56 0,transparent 58%),var(--bg)}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:46px;padding-block:76px 56px}
+.hero-copy{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);column-gap:44px;align-items:end}
+.hero-location{grid-column:1/-1;font-size:.875rem;letter-spacing:.08em}
+.hero-title{grid-row:2/5;font-size:clamp(3.2rem,7.5vw,7.5rem);line-height:.96;letter-spacing:-.07em}
+.hero-title em{display:inline}
+.hero-lead{font-size:clamp(1rem,1.45vw,1.25rem);margin:0 0 18px}
+.hero-note{font-size:.875rem;color:#c1d0e0;margin:12px 0 0}
+.hero-preview{width:100%;border-radius:16px}
+.hero-preview img{aspect-ratio:2.55;object-fit:cover}
+.hero-preview-bar{font-size:.875rem;background:#17283d}
+.button,.menu-toggle{border-radius:8px}
+.projects,.section,.about,.final-cta,.full-cycle{padding-block:clamp(56px,8vw,108px)}
+.projects-heading{margin-bottom:32px}
+h2{font-size:clamp(2.4rem,5.5vw,5.3rem);line-height:1}
+h2 em{font-family:inherit;font-style:normal;font-weight:inherit}
+.projects .editorial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 26px}
+.projects .project-card{grid-column:auto;margin:0}
+.projects .project-media,.projects-archive .project-card .project-media{aspect-ratio:1.75;border-radius:12px}
+.project-card h3{line-height:1.1;font-size:clamp(1.45rem,3vw,2.4rem)}
+.project-meta{font-size:.875rem;letter-spacing:0;text-transform:none}
+.case-details{margin-top:12px;color:#c8daeb}
+.case-details a{text-decoration:underline}
+.case-details summary{cursor:pointer;min-height:44px;padding-block:10px}
+#cases,[id^="case-"],[id^="service-"],#faq,#reviews,#prices{scroll-margin-top:100px}
+:focus-visible{outline:2px solid #4a9cf5;outline-offset:4px}
+@media(max-width:900px){
+  :root{--wrap:calc(100% - 40px)}
+  .hero-grid{padding-block:52px 32px;gap:28px}
+  .hero-copy{display:block}
+  .hero-title{margin-bottom:18px}
+}
+@media(max-width:620px){
+  :root{--wrap:calc(100% - 32px)}
+  .hero-grid{padding-block:36px 26px}
+  .hero-title{font-size:clamp(2.35rem,11vw,4rem)}
+  .hero-preview img{aspect-ratio:1.72}
+  .projects .editorial-grid{grid-template-columns:1fr;gap:34px}
+  .hero-actions .button{padding-inline:12px}
+}

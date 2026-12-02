@@ -8,7 +8,7 @@ const isProduction = process.env.PRODUCTION === '1';
 const projects = require('../data/projects.json');
 const services = require('../data/services.json');
 const assetVersion = '20260925-6';
-const pageVersion = '20261123-2';
+const pageVersion = '20261202-1';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -18,12 +18,12 @@ const projectUrl = project => project.url || `https://evsavelev.github.io/${proj
 
 const feature = projects.find(project => project.slug === 'tehnologiya-nizhnevartovsk');
 const featureImage = `assets/portfolio/${feature.slug}`;
-const homeFeature = `<a class="hero-preview" href="${escape(projectUrl(feature))}" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт «${escape(feature.name)}» в новой вкладке">
+const homeFeature = `<a class="hero-preview" href="projects/#case-${feature.slug}" aria-label="Смотреть проект «${escape(feature.name)}»">
         <span class="hero-preview-bar"><span>Проект «${escape(feature.name)}»</span><span aria-hidden="true">↗</span></span>
         <img src="${featureImage}-720.webp?v=${assetVersion}"
              srcset="${featureImage}-720.webp?v=${assetVersion} 720w, ${featureImage}-1440.webp?v=${assetVersion} 1440w"
              sizes="(max-width: 767px) calc(100vw - 40px), 48vw"
-             width="1440" height="1000" fetchpriority="high" decoding="async"
+             width="1440" height="1000" loading="eager" fetchpriority="high" decoding="async"
              alt="Главная страница сайта компании «${escape(feature.name)}»">
       </a>`;
 
@@ -34,19 +34,20 @@ const homeClass = index => {
 
 const card = (project, index, {prefix = '', editorial = false} = {}) => {
   const extraClass = editorial ? homeClass(index) : '';
-  return `<article class="project-card ${extraClass} reveal">
+  return `<article class="project-card ${extraClass} reveal" id="case-${escape(project.slug)}">
     <a class="project-media" href="${escape(projectUrl(project))}" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт ${escape(project.name)} в новой вкладке">
       <img src="${prefix}assets/portfolio/${project.slug}-720.webp?v=${assetVersion}"
            srcset="${prefix}assets/portfolio/${project.slug}-720.webp?v=${assetVersion} 720w, ${prefix}assets/portfolio/${project.slug}-1440.webp?v=${assetVersion} 1440w"
            sizes="${editorial ? '(max-width: 767px) calc(100vw - 32px), 70vw' : '(max-width: 767px) calc(100vw - 32px), 50vw'}"
-           width="1440" height="1000" loading="${index < 6 ? 'eager' : 'lazy'}" decoding="async"
+           width="1440" height="1000" loading="lazy" decoding="async"
            alt="Главная страница сайта «${escape(project.name)}» — ${escape(project.niche.toLowerCase())}">
-      <span class="project-open" aria-hidden="true">↗</span>
+
     </a>
-    <div class="project-meta"><span>${String(index + 1).padStart(2,'0')} / ${escape(project.niche)}</span><span>WEB</span></div>
+    <div class="project-meta"><span>${escape(project.niche)}</span></div>
     <h3>${escape(project.name)}</h3>
     <p>${escape(project.task)}</p>
-    <a class="project-link" href="${escape(projectUrl(project))}" target="_blank" rel="noopener noreferrer">Смотреть проект ↗</a>
+    <details class="case-details"><summary>Что сделано</summary><ul>${project.features.map(feature => `<li>${escape(feature)}</li>`).join('')}</ul><a href="${prefix}#prices">Услуги и цены</a></details>
+    <a class="project-link" href="${escape(projectUrl(project))}" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
   </article>`;
 };
 
@@ -76,7 +77,7 @@ const pricing = Object.entries(categories).map(([category, items], index) => `<s
     </div>
     <div class="price-action">
       <p class="price-value">${escape(formatPrice(service))}</p>
-      <a href="#contact" class="button button-small" data-service="${escape(service.id)}" aria-describedby="service-${escape(service.id)}-title">${escape(service.cta)} <span aria-hidden="true">↗</span></a>
+      <a href="#contact" class="button button-small" data-service="${escape(service.id)}" aria-describedby="service-${escape(service.id)}-title">${escape(service.cta)}</a>
     </div>
   </article>`).join('\n  ')}
 </section>`).join('\n');
@@ -112,6 +113,8 @@ const render = (template, replacements) => Object.entries(replacements)
 const mainTemplate = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const projectsTemplate = fs.readFileSync(path.join(root, 'projects', 'index.html'), 'utf8');
 
+const previewPolicy = html => isProduction ? html : html.replace('<head>', '<head>\n  <meta name="robots" content="noindex, follow">');
+
 const mainHtml = render(mainTemplate, {
   '<!-- HOME_PROJECTS -->': homeProjects,
   '<!-- HERO_PROJECT -->': homeFeature,
@@ -135,8 +138,8 @@ fs.rmSync(out, {recursive:true, force:true});
 fs.mkdirSync(out, {recursive:true});
 fs.mkdirSync(path.join(out, 'projects'), {recursive:true});
 
-fs.writeFileSync(path.join(out, 'index.html'), mainHtml);
-fs.writeFileSync(path.join(out, 'projects', 'index.html'), projectsHtml);
+fs.writeFileSync(path.join(out, 'index.html'), previewPolicy(mainHtml));
+fs.writeFileSync(path.join(out, 'projects', 'index.html'), previewPolicy(projectsHtml));
 
 for (const file of ['styles.css','app.js','request.js','404.html']) {
   fs.copyFileSync(path.join(root, file), path.join(out, file));
