@@ -89,16 +89,16 @@ async function checkHome(browser, width) {
   expect(layout.scrollWidth).toBeLessThanOrEqual(width);
   if (width >= 1600) {
     const wrapWidth = await page.locator(".wrap").first().evaluate(e => e.getBoundingClientRect().width);
-    expect(wrapWidth).toBeGreaterThan(1450);
-    const hero = await page.locator(".hero-grid").boundingBox();
-    expect(hero.height).toBeLessThan(760);
+    expect(wrapWidth).toBe(1280);
+    const hero = await page.locator(".hero-preview").boundingBox();
+    expect(hero.y).toBeLessThan(600);
   }
   expect(layout.brokenImages).toEqual([]);
   expect(layout.missingAnchors).toEqual([]);
 
-  await expect(page.locator("h1")).toHaveText("Создаю сайты для бизнеса");
+  await expect(page.locator("h1")).toHaveText(/Создание сайтов\s*для бизнеса/);
   await expect(page.locator(".site-header .brand-logo")).toBeVisible();
-  await expect(page.locator(".hero-preview")).toHaveAttribute("href", "https://evsavelev.github.io/tehnologiya-nizhnevartovsk/");
+  await expect(page.locator(".hero-preview")).toHaveAttribute("href", "projects/#case-tehnologiya-nizhnevartovsk");
   if (width <= 430) {
     const title = await page.locator(".hero-title").boundingBox();
     const actions = await page.locator(".hero-actions").boundingBox();
@@ -126,7 +126,7 @@ async function checkHome(browser, width) {
   const catalog = page.locator("#prices");
   await expect(catalog.locator(".price-item")).toHaveCount(12);
   await expect(catalog.locator(".price-group")).toHaveCount(6);
-  await expect(page.locator(".hero-prices")).toHaveAttribute("href", "#prices");
+  await expect(page.locator(".desktop-nav a[href='#prices']")).toHaveAttribute("href", "#prices");
   await expect(page.locator("#service-business-card .price-value")).toHaveText("от 17 500 ₽");
   await expect(page.locator("#service-landing .price-value")).toHaveText("от 25 000 ₽");
 
