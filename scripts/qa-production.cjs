@@ -103,8 +103,8 @@ for (const [name, html] of [['home', home], ['projects', projects], ['404', notF
   must(html.includes('assets/brand/apple-touch-icon.png'), `${name} Apple touch icon`);
   must(!html.includes('brand-monogram'), `${name} obsolete monogram removed`);
 }
-must(home.includes('id="hero-title" class="hero-title">Создаю сайты <em>для бизнеса</em>'), 'concise home title');
-must(home.includes('class="hero-preview" href="https://evsavelev.github.io/tehnologiya-nizhnevartovsk/"'), 'front-page preview opens the real project');
+must(home.includes('id="hero-title" class="hero-title">Создание сайтов<br><em>для бизнеса</em>'), 'concise home title');
+must(home.includes('class="hero-preview" href="projects/#case-tehnologiya-nizhnevartovsk"'), 'front-page preview links to the project case');
 
 for (const token of ['<!-- HOME_PROJECTS -->','<!-- PRICING -->','<!-- SERVICE_OPTIONS -->','<!-- ALL_PROJECTS -->','{{PAGE_VERSION}}', '<!-- HERO_PROJECT -->','{{DEMO_PRICE}}']) {
   must(!home.includes(token) && !projects.includes(token), 'build placeholder resolved: ' + token);
