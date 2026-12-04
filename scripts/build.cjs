@@ -8,7 +8,7 @@ const isProduction = process.env.PRODUCTION === '1';
 const projects = require('../data/projects.json');
 const services = require('../data/services.json');
 const assetVersion = '20260925-6';
-const pageVersion = '20261204-2';
+const pageVersion = '20261204-3';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -39,8 +39,40 @@ const homeClass = index => {
   return classes[index] || '';
 };
 
+const relatedCaseServices = {
+  "bitok-consulting": [
+    "korporativnyj-sajt-nizhnevartovsk",
+    "Разработка сайта компании"
+  ],
+  "international-business-settlements": [
+    "korporativnyj-sajt-nizhnevartovsk",
+    "Сайт для сложных услуг"
+  ],
+  "vual-nizhnevartovsk": [
+    "sajt-katalog-nizhnevartovsk",
+    "Разработка сайта-каталога"
+  ],
+  "autodoctor-nizhnevartovsk": [
+    "lending-nizhnevartovsk",
+    "Разработка лендинга для услуг"
+  ],
+  "kinder-party-dom-nizhnevartovsk": [
+    "lending-nizhnevartovsk",
+    "Лендинг для конкретной услуги"
+  ],
+  "style-dance-nizhnevartovsk": [
+    "lending-nizhnevartovsk",
+    "Лендинг для записи клиентов"
+  ],
+  "gildiya-law-nizhnevartovsk": [
+    "korporativnyj-sajt-nizhnevartovsk",
+    "Разработка сайта компании"
+  ]
+};
 const card = (project, index, {prefix = '', editorial = false} = {}) => {
   const extraClass = editorial ? homeClass(index) : '';
+  const related = relatedCaseServices[project.slug];
+  const serviceLink = related ? `<a href="${prefix}${related[0]}/">${escape(related[1])}</a>` : `<a href="${prefix}#prices">Услуги и цены</a>`;
   return `<article class="project-card ${extraClass} reveal" id="case-${escape(project.slug)}">
     <a class="project-media" href="${escape(projectUrl(project))}" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт ${escape(project.name)} в новой вкладке">
       <img src="${prefix}assets/portfolio/${project.slug}-720.webp?v=${assetVersion}"
@@ -53,7 +85,7 @@ const card = (project, index, {prefix = '', editorial = false} = {}) => {
     <div class="project-meta"><span>${escape(project.niche)}</span></div>
     <h3>${escape(project.name)}</h3>
     <p>${escape(project.task)}</p>
-    <details class="case-details"><summary>Что сделано</summary><ul>${project.features.map(feature => `<li>${escape(feature)}</li>`).join('')}</ul><a href="${prefix}#prices">Услуги и цены</a></details>
+    <details class="case-details"><summary>Что сделано</summary><ul>${project.features.map(feature => `<li>${escape(feature)}</li>`).join('')}</ul>${serviceLink}</details>
     <a class="project-link" href="${escape(projectUrl(project))}" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
   </article>`;
 };
@@ -147,7 +179,7 @@ const projectsHtml = render(projectsTemplate, {
 });
 
 const localRoute = 'sozdanie-sajtov-nizhnevartovsk';
-const localRoutes = [localRoute, 'lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk'];
+const localRoutes = [localRoute, 'lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk', 'korporativnyj-sajt-nizhnevartovsk', 'sajt-katalog-nizhnevartovsk'];
 const localServicePrice = id => escape(formatPrice(activeServices.find(service => service.id === id)));
 const localReplacements = {
   '{{DEMO_PRICE}}': escape(formatPrice(demo)),

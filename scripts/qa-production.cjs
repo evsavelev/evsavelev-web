@@ -142,3 +142,15 @@ for (const route of ['lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk']
 }
 for (const html of [home, projects, localPage]) must(html.includes('ev-goals.js'), 'click measurement is loaded on all entry points');
 must(read('assets/ev-goals.js').includes('ev_messenger_click') && read('assets/ev-goals.js').includes('ev_demo_click'), 'click goals are deployed');
+
+const funnelRoutes = ['sozdanie-sajtov-nizhnevartovsk', 'lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk', 'korporativnyj-sajt-nizhnevartovsk', 'sajt-katalog-nizhnevartovsk'];
+for (const route of funnelRoutes) {
+  const page = read(route + '/index.html');
+  must(sitemap.includes('<loc>https://evsavelev.ru/' + route + '/</loc>'), route + ' in sitemap');
+  must(home.includes('href="' + route + '/"') && projects.includes('href="../' + route + '/"'), route + ' linked from homepage and archive');
+  must(page.includes('rel="canonical" href="https://evsavelev.ru/' + route + '/"'), route + ' is canonical');
+  must(page.includes('"@type":"BreadcrumbList"') && !page.includes('{{') && !page.includes('noindex'), route + ' is ready for indexing');
+  for (const id of ['formats','local-cases','napisat']) must(page.includes('href="#' + id + '"') && page.includes('id="' + id + '"'), route + ' has a working section link: ' + id);
+  for (const [url, label] of [['https://t.me/','Telegram'],['https://max.ru/','MAX'],['https://wa.me/','WhatsApp']]) must(page.includes('href="' + url) && page.includes(label), route + ' direct channel: ' + label);
+  for (const other of funnelRoutes.filter(x=>x!==route)) must(page.includes('href="../' + other + '/"'), route + ' related to ' + other);
+}
