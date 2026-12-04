@@ -53,10 +53,10 @@
       window.location.href=`mailto:evsavelev.region@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       return;
     }
-    const url=channel==='whatsapp'?`https://wa.me/79088990088?text=${encodeURIComponent(text)}`:profiles[channel];
+    const url=channel==='whatsapp'?'https://wa.me/79088990088':profiles[channel];
     manualOpen.href=url;manualOpen.textContent=`Открыть ${channel==='whatsapp'?'WhatsApp':channel==='telegram'?'Telegram':'MAX'} ↗`;manualOpen.hidden=false;
     if(channel==='whatsapp'){
-      window.open(url,'_blank','noopener,noreferrer');status.textContent='Сообщение подготовлено. Если чат не открылся, воспользуйтесь ссылкой ниже. Отправку подтвердите в WhatsApp.';return;
+      window.open(`${url}?text=${encodeURIComponent(text)}`,'_blank','noopener,noreferrer');status.textContent='Сообщение подготовлено. Если чат не открылся, скопируйте заявку и откройте WhatsApp по ссылке ниже. Отправку подтвердите в WhatsApp.';return;
     }
     // Reserve a window during the click, then navigate only after clipboard resolves.
     // This preserves mobile popup activation without exposing window.opener to the destination.
