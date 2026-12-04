@@ -98,7 +98,7 @@ async function checkHome(browser, width) {
 
   await expect(page.locator("h1")).toHaveText(/Создание сайтов\s*для бизнеса/);
   await expect(page.locator(".site-header .brand-logo")).toBeVisible();
-  await expect(page.locator(".hero-preview")).toHaveAttribute("href", "projects/#case-tehnologiya-nizhnevartovsk");
+  await expect(page.locator(".hero-preview")).toHaveAttribute("href", "projects/#case-bitok-consulting");
   if (width <= 430) {
     const title = await page.locator(".hero-title").boundingBox();
     const actions = await page.locator(".hero-actions").boundingBox();
@@ -152,6 +152,9 @@ async function checkHome(browser, width) {
   }
 
   const featuredCards = page.locator(".editorial-grid .project-card");
+  await expect(featuredCards.nth(0)).toHaveAttribute("id", "case-bitok-consulting");
+  await expect(featuredCards.nth(1)).toHaveAttribute("id", "case-international-business-settlements");
+  await expect(page.locator("#case-tehnologiya-nizhnevartovsk")).toHaveCount(0);
   for (let i = 0; i < await featuredCards.count(); i++) {
     const card = featuredCards.nth(i);
     await card.scrollIntoViewIfNeeded();
@@ -226,6 +229,7 @@ async function checkProjects(browser, width) {
 
   await expect(page.locator(".projects-archive .project-card")).toHaveCount(10);
   const archiveCards = page.locator(".projects-archive .project-card");
+  await expect(archiveCards.last()).toHaveAttribute("id", "case-tehnologiya-nizhnevartovsk");
   for (let i = 0; i < await archiveCards.count(); i++) {
     const card = archiveCards.nth(i);
     await card.scrollIntoViewIfNeeded();
