@@ -14,7 +14,13 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[char]));
 
-const projectUrl = project => project.url || `https://evsavelev.github.io/${project.slug}/`;
+const projectUrl = project => {
+  const url = new URL(project.url || `https://evsavelev.github.io/${project.slug}/`);
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new Error(`Portfolio link must use HTTPS without embedded credentials: ${project.slug}`);
+  }
+  return url.href;
+};
 
 const feature = projects.find(project => project.slug === 'tehnologiya-nizhnevartovsk');
 const featureImage = `assets/portfolio/${feature.slug}`;
@@ -113,7 +119,11 @@ const render = (template, replacements) => Object.entries(replacements)
 const mainTemplate = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const projectsTemplate = fs.readFileSync(path.join(root, 'projects', 'index.html'), 'utf8');
 
-const previewPolicy = html => isProduction ? html : html.replace('<head>', '<head>\n  <meta name="robots" content="noindex, follow">');
+const applyPagePolicy = html => html.replace('<head>', [
+  '<head>',
+  `  <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'">`,
+  ...(isProduction ? [] : ['  <meta name="robots" content="noindex, follow">'])
+].join('\n'));
 
 const mainHtml = render(mainTemplate, {
   '<!-- HOME_PROJECTS -->': homeProjects,
@@ -138,8 +148,8 @@ fs.rmSync(out, {recursive:true, force:true});
 fs.mkdirSync(out, {recursive:true});
 fs.mkdirSync(path.join(out, 'projects'), {recursive:true});
 
-fs.writeFileSync(path.join(out, 'index.html'), previewPolicy(mainHtml));
-fs.writeFileSync(path.join(out, 'projects', 'index.html'), previewPolicy(projectsHtml));
+fs.writeFileSync(path.join(out, 'index.html'), applyPagePolicy(mainHtml));
+fs.writeFileSync(path.join(out, 'projects', 'index.html'), applyPagePolicy(projectsHtml));
 
 for (const file of ['styles.css','app.js','request.js','404.html']) {
   fs.copyFileSync(path.join(root, file), path.join(out, file));
