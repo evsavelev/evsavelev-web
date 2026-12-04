@@ -130,3 +130,15 @@ must(!/<form\b|tel:/i.test(localPage), 'the local page needs no form or call');
 for (const host of ['https://t.me/', 'https://max.ru/', 'https://wa.me/']) {
   must(localPage.includes('href="' + host), 'local page contains direct messenger link ' + host);
 }
+
+
+for (const route of ['lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk']) {
+  const page = read(route + '/index.html');
+  must(sitemap.includes('<loc>https://evsavelev.ru/' + route + '/</loc>'), route + ' is in sitemap');
+  must(page.includes('rel="canonical" href="https://evsavelev.ru/' + route + '/"'), route + ' canonical');
+  must(!page.includes('noindex') && !page.includes('{{'), route + ' is indexable with prices resolved');
+  must(localPage.includes('../' + route + '/'), route + ' discovered from local page');
+  must(page.includes('ev-goals.js') && page.includes('ym(113000419'), route + ' uses click measurement');
+}
+for (const html of [home, projects, localPage]) must(html.includes('ev-goals.js'), 'click measurement is loaded on all entry points');
+must(read('assets/ev-goals.js').includes('ev_messenger_click') && read('assets/ev-goals.js').includes('ev_demo_click'), 'click goals are deployed');

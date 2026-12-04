@@ -46,6 +46,7 @@
   form.querySelectorAll('[data-channel]').forEach(button=>button.addEventListener('click',async()=>{
     if(!validate())return;
     const text=message(),channel=button.dataset.channel,version=++revision;
+    if (channel !== 'email') window.evTrackMessenger?.(channel);
     preview.value=text;prepared.hidden=false;manualOpen.hidden=true;
     if(channel==='email'){
       const subject='Заявка с сайта — '+selectedOption().dataset.name;

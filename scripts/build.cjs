@@ -8,7 +8,7 @@ const isProduction = process.env.PRODUCTION === '1';
 const projects = require('../data/projects.json');
 const services = require('../data/services.json');
 const assetVersion = '20260925-6';
-const pageVersion = '20261202-1';
+const pageVersion = '20261204-2';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -108,7 +108,8 @@ const metrikaHead = isProduction ? `<!-- Yandex.Metrika counter -->
 
 ym(113000419, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 </script>
-<!-- /Yandex.Metrika counter -->` : '';
+<!-- /Yandex.Metrika counter -->
+<script src="/assets/ev-goals.js?v=20261204-1" defer></script>` : '';
 
 const metrikaBody = isProduction ? `<!-- Yandex.Metrika counter: fallback without JavaScript -->
 <noscript><div><img src="https://mc.yandex.ru/watch/113000419" style="position:absolute; left:-9999px;" alt=""></div></noscript>
@@ -146,26 +147,30 @@ const projectsHtml = render(projectsTemplate, {
 });
 
 const localRoute = 'sozdanie-sajtov-nizhnevartovsk';
-const localTemplate = fs.readFileSync(path.join(root, localRoute, 'index.html'), 'utf8');
+const localRoutes = [localRoute, 'lending-nizhnevartovsk', 'dorabotka-sajta-nizhnevartovsk'];
 const localServicePrice = id => escape(formatPrice(activeServices.find(service => service.id === id)));
-const localHtml = render(localTemplate, {
+const localReplacements = {
   '{{DEMO_PRICE}}': escape(formatPrice(demo)),
   '{{LOCAL_LANDING_PRICE}}': localServicePrice('landing'),
   '{{LOCAL_COMPANY_PRICE}}': localServicePrice('corporate'),
   '{{LOCAL_CATALOG_PRICE}}': localServicePrice('catalog'),
+  '{{LOCAL_IMPROVEMENTS_PRICE}}': localServicePrice('site-improvements'),
   '{{PAGE_VERSION}}': pageVersion,
   '<!-- ANALYTICS_HEAD -->': metrikaHead,
   '<!-- ANALYTICS_BODY -->': metrikaBody
-});
+};
 
 fs.rmSync(out, {recursive:true, force:true});
 fs.mkdirSync(out, {recursive:true});
 fs.mkdirSync(path.join(out, 'projects'), {recursive:true});
-fs.mkdirSync(path.join(out, localRoute), {recursive:true});
 
 fs.writeFileSync(path.join(out, 'index.html'), applyPagePolicy(mainHtml));
 fs.writeFileSync(path.join(out, 'projects', 'index.html'), applyPagePolicy(projectsHtml));
-fs.writeFileSync(path.join(out, localRoute, 'index.html'), applyPagePolicy(localHtml));
+for (const route of localRoutes) {
+  const template = fs.readFileSync(path.join(root, route, 'index.html'), 'utf8');
+  fs.mkdirSync(path.join(out, route), {recursive:true});
+  fs.writeFileSync(path.join(out, route, 'index.html'), applyPagePolicy(render(template, localReplacements)));
+}
 
 for (const file of ['styles.css','app.js','request.js','404.html']) {
   fs.copyFileSync(path.join(root, file), path.join(out, file));
@@ -177,7 +182,7 @@ fs.writeFileSync(path.join(out, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`);
 
 fs.writeFileSync(path.join(out, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}</loc></url>\n  <url><loc>${base}projects/</loc></url>\n  <url><loc>${base}${localRoute}/</loc></url>\n</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}</loc></url>\n  <url><loc>${base}projects/</loc></url>\n${localRoutes.map(route => `  <url><loc>${base}${route}/</loc></url>`).join('\n')}\n</urlset>\n`);
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
