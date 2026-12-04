@@ -22,7 +22,8 @@ const projectUrl = project => {
   return url.href;
 };
 
-const feature = projects.find(project => project.slug === 'tehnologiya-nizhnevartovsk');
+const featuredProjects = projects.filter(project => !project.archiveOnly).slice(0, 8);
+const feature = featuredProjects[0];
 const featureImage = `assets/portfolio/${feature.slug}`;
 const homeFeature = `<a class="hero-preview" href="projects/#case-${feature.slug}" aria-label="Смотреть проект «${escape(feature.name)}»">
         <span class="hero-preview-bar"><span>Проект «${escape(feature.name)}»</span><span aria-hidden="true">↗</span></span>
@@ -57,7 +58,7 @@ const card = (project, index, {prefix = '', editorial = false} = {}) => {
   </article>`;
 };
 
-const homeProjects = projects.slice(0, 8).map((project, index) => card(project, index, {editorial:true})).join('\n');
+const homeProjects = featuredProjects.map((project, index) => card(project, index, {editorial:true})).join('\n');
 const allProjects = projects.map((project, index) => card(project, index, {prefix:'../'})).join('\n');
 
 const activeServices = services.filter(service => service.active).sort((a, b) => a.order - b.order);
@@ -165,4 +166,4 @@ fs.writeFileSync(path.join(out, 'sitemap.xml'),
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
-console.log(`Built homepage with ${Math.min(projects.length, 8)} featured projects and archive with ${projects.length} projects → dist/`);
+console.log(`Built homepage with ${featuredProjects.length} featured projects and archive with ${projects.length} projects → dist/`);

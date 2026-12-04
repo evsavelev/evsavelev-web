@@ -104,7 +104,15 @@ for (const [name, html] of [['home', home], ['projects', projects], ['404', notF
   must(!html.includes('brand-monogram'), `${name} obsolete monogram removed`);
 }
 must(home.includes('id="hero-title" class="hero-title">Создание сайтов<br><em>для бизнеса</em>'), 'concise home title');
-must(home.includes('class="hero-preview" href="projects/#case-tehnologiya-nizhnevartovsk"'), 'front-page preview links to the project case');
+must(home.includes('class="hero-preview" href="projects/#case-bitok-consulting"'), 'front-page preview links to the project case');
+
+const caseOrder = html => Array.from(html.matchAll(/<article\b[^>]*\bid="case-([^"]+)"/g), match => match[1]);
+const [homeOrder, archiveOrder] = [caseOrder(home), caseOrder(projects)];
+for (const [label, order] of [['home', homeOrder], ['archive', archiveOrder]]) {
+  must(order[0] === 'bitok-consulting' && order[1] === 'international-business-settlements', label + ' has the requested first two cases');
+}
+must(!homeOrder.includes('tehnologiya-nizhnevartovsk'), 'Tekhnologiya is not featured on the homepage');
+must(archiveOrder.at(-1) === 'tehnologiya-nizhnevartovsk' && archiveOrder.filter(slug => slug === 'tehnologiya-nizhnevartovsk').length === 1, 'Tekhnologiya appears once, last in the archive');
 
 for (const token of ['<!-- HOME_PROJECTS -->','<!-- PRICING -->','<!-- SERVICE_OPTIONS -->','<!-- ALL_PROJECTS -->','{{PAGE_VERSION}}', '<!-- HERO_PROJECT -->','{{DEMO_PRICE}}']) {
   must(!home.includes(token) && !projects.includes(token), 'build placeholder resolved: ' + token);
