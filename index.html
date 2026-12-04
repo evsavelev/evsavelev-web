@@ -216,21 +216,21 @@
   </div>
 </footer>
 
-<dialog id="request-dialog" class="sheet request-sheet" aria-labelledby="request-title">
+<dialog id="request-dialog" class="sheet request-sheet ym-hide-content" aria-labelledby="request-title">
   <div class="sheet-top"><h2 id="request-title">Расскажите о задаче</h2><button class="close-button" type="button" data-close aria-label="Закрыть форму">×</button></div>
   <p class="sheet-intro">Пара слов о вас и проекте — чтобы начать разговор.</p>
   <form id="request-form" novalidate autocomplete="on">
     <div class="request-fields">
-      <div><label for="request-name">Имя <span aria-hidden="true">*</span></label><input id="request-name" name="name" autocomplete="name" required maxlength="100" aria-describedby="name-error"><p class="field-error" id="name-error" aria-live="polite"></p></div>
-      <div><label for="request-phone">Телефон <span aria-hidden="true">*</span></label><input id="request-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" aria-describedby="phone-error"><p class="field-error" id="phone-error" aria-live="polite"></p></div>
+      <div><label for="request-name">Имя <span aria-hidden="true">*</span></label><input id="request-name" class="ym-disable-keys" name="name" autocomplete="name" required maxlength="100" aria-describedby="name-error"><p class="field-error" id="name-error" aria-live="polite"></p></div>
+      <div><label for="request-phone">Телефон <span aria-hidden="true">*</span></label><input id="request-phone" class="ym-disable-keys" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" aria-describedby="phone-error"><p class="field-error" id="phone-error" aria-live="polite"></p></div>
       <div class="field-wide"><label for="request-service">Что нужно</label><select id="request-service" name="service"><!-- SERVICE_OPTIONS --></select><p class="request-selection" aria-live="polite" hidden></p></div>
-      <div class="field-wide"><label for="request-comment">Комментарий <span class="optional">— необязательно</span></label><textarea id="request-comment" name="comment" rows="3" maxlength="1200" placeholder="Коротко расскажите о компании или задаче"></textarea></div>
+      <div class="field-wide"><label for="request-comment">Комментарий <span class="optional">— необязательно</span></label><textarea id="request-comment" class="ym-disable-keys" name="comment" rows="3" maxlength="1200" placeholder="Коротко расскажите о компании или задаче"></textarea></div>
     </div>
     <p class="form-privacy">Данные не сохраняются на сайте. Форма только подготавливает сообщение для выбранного способа связи.</p>
     <h3 class="channel-title">Отправить через</h3>
     <div class="request-channels"><button class="button button-ghost" type="button" data-channel="whatsapp">WhatsApp ↗</button><button class="button button-ghost" type="button" data-channel="telegram">Telegram ↗</button><button class="button button-ghost" type="button" data-channel="max">MAX ↗</button><button class="button button-ghost" type="button" data-channel="email">E-mail ↗</button></div>
     <p class="form-status" role="status" aria-live="polite"></p>
-    <div class="prepared-message" hidden><label for="request-preview">Подготовленный текст заявки</label><textarea id="request-preview" rows="7" readonly></textarea><button type="button" class="button button-ghost" data-copy-request>Скопировать заявку</button><a class="prepared-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть выбранный мессенджер ↗</a></div>
+    <div class="prepared-message" hidden><label for="request-preview">Подготовленный текст заявки</label><textarea id="request-preview" class="ym-disable-keys" rows="7" readonly></textarea><button type="button" class="button button-ghost" data-copy-request>Скопировать заявку</button><a class="prepared-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть выбранный мессенджер ↗</a></div>
   </form>
 </dialog>
 
