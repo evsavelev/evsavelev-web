@@ -119,3 +119,14 @@ for (const token of ['<!-- HOME_PROJECTS -->','<!-- PRICING -->','<!-- SERVICE_O
 }
 
 if (!process.exitCode) console.log('Production package QA: OK');
+
+const localPage = read('sozdanie-sajtov-nizhnevartovsk/index.html');
+must(sitemap.includes('<loc>https://evsavelev.ru/sozdanie-sajtov-nizhnevartovsk/</loc>'), 'sitemap includes local service page');
+must(home.includes('href="sozdanie-sajtov-nizhnevartovsk/"'), 'local service page is linked from the homepage');
+must(localPage.includes('rel="canonical" href="https://evsavelev.ru/sozdanie-sajtov-nizhnevartovsk/"'), 'local page canonical is set');
+must(!localPage.includes('noindex') && !localPage.includes('{{'), 'local production page is indexable with resolved fields');
+must(localPage.includes("ym(113000419, 'init'"), 'local page uses the existing Metrika counter');
+must(!/<form\b|tel:/i.test(localPage), 'the local page needs no form or call');
+for (const host of ['https://t.me/', 'https://max.ru/', 'https://wa.me/']) {
+  must(localPage.includes('href="' + host), 'local page contains direct messenger link ' + host);
+}
