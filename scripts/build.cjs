@@ -145,12 +145,27 @@ const projectsHtml = render(projectsTemplate, {
   '<!-- ANALYTICS_BODY -->': metrikaBody
 });
 
+const localRoute = 'sozdanie-sajtov-nizhnevartovsk';
+const localTemplate = fs.readFileSync(path.join(root, localRoute, 'index.html'), 'utf8');
+const localServicePrice = id => escape(formatPrice(activeServices.find(service => service.id === id)));
+const localHtml = render(localTemplate, {
+  '{{DEMO_PRICE}}': escape(formatPrice(demo)),
+  '{{LOCAL_LANDING_PRICE}}': localServicePrice('landing'),
+  '{{LOCAL_COMPANY_PRICE}}': localServicePrice('corporate'),
+  '{{LOCAL_CATALOG_PRICE}}': localServicePrice('catalog'),
+  '{{PAGE_VERSION}}': pageVersion,
+  '<!-- ANALYTICS_HEAD -->': metrikaHead,
+  '<!-- ANALYTICS_BODY -->': metrikaBody
+});
+
 fs.rmSync(out, {recursive:true, force:true});
 fs.mkdirSync(out, {recursive:true});
 fs.mkdirSync(path.join(out, 'projects'), {recursive:true});
+fs.mkdirSync(path.join(out, localRoute), {recursive:true});
 
 fs.writeFileSync(path.join(out, 'index.html'), applyPagePolicy(mainHtml));
 fs.writeFileSync(path.join(out, 'projects', 'index.html'), applyPagePolicy(projectsHtml));
+fs.writeFileSync(path.join(out, localRoute, 'index.html'), applyPagePolicy(localHtml));
 
 for (const file of ['styles.css','app.js','request.js','404.html']) {
   fs.copyFileSync(path.join(root, file), path.join(out, file));
@@ -162,7 +177,7 @@ fs.writeFileSync(path.join(out, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`);
 
 fs.writeFileSync(path.join(out, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}</loc></url>\n  <url><loc>${base}projects/</loc></url>\n</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${base}</loc></url>\n  <url><loc>${base}projects/</loc></url>\n  <url><loc>${base}${localRoute}/</loc></url>\n</urlset>\n`);
 
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 
